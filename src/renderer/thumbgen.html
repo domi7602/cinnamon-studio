@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'none'; img-src file: data:; script-src 'unsafe-inline'; style-src 'unsafe-inline';"
+  />
+  <title>Wallpaper-Thumbnails</title>
+</head>
+<body>
+  <script>
+    // Runs in a separate hidden renderer so decoding large wallpapers never blocks the UI.
+    window.generateThumbnails = async (files, width, quality, concurrency) => {
+      const results = [];
+      let next = 0;
+
+      async function work() {
+        while (next < files.length) {
+          const file = files[next];
+          next += 1;
+          const img = new Image();
+          img.decoding = 'async';
+          img.src = file.url;
+
+          try {
+            await img.decode();
+            const scale = Math.min(1, width / img.naturalWidth);
+            const thumbWidth = Math.max(1, Math.round(img.naturalWidth * scale));
+            const thumbHeight = Math.max(1, Math.round(img.naturalHeight * scale));
+            const canvas = document.createElement('canvas');
+            canvas.width = thumbWidth;
+            canvas.height = thumbHeight;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, thumbWidth, thumbHeight);
+            results.push({
+              path: file.path,
+              dataUrl: canvas.toDataURL('image/jpeg', quality),
+            });
+            canvas.width = 0;
+            canvas.height = 0;
+          } catch (err) {
+            results.push({ path: file.path, error: String(err) });
+          }
+        }
+      }
+
+      const workers = Math.max(1, Math.min(concurrency, files.length));
+      await Promise.all(Array.from({ length: workers }, work));
+      return results;
+    };
+  </script>
+</body>
+</html>

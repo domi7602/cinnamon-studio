@@ -1,0 +1,25 @@
+[package]
+name = "cinnamon-studio"
+version = "1.0.0"
+edition = "2024"
+rust-version = "1.92"
+license = "MIT"
+
+[[bin]]
+name = "cinnamon-studio"
+path = "src/native/main.rs"
+
+[dependencies]
+anyhow = "1"
+futures-channel = "0.3"
+gdk-pixbuf = "0.22"
+gio = "0.22"
+glib = "0.22"
+gtk = { package = "gtk4", version = "0.11", features = ["v4_10"] }
+regex = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha1 = "0.10"
+tempfile = "3"
+url = "2"
+webkit6 = "0.6"
